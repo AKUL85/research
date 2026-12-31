@@ -3,6 +3,8 @@
 \usepackage{cite}
 \usepackage{amsmath}
 \usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{url}
@@ -35,7 +37,51 @@ Figure~\ref{fig:workflow} shows how the classification, sensitivity, and welfare
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{research-methodology.pdf}
+% Stage colours and light outlines follow the reference README's research pipeline.
+\definecolor{surveyBlue}{HTML}{0969DA}
+\definecolor{indexPurple}{HTML}{8250DF}
+\definecolor{auditGold}{HTML}{9A6700}
+\definecolor{linkGreen}{HTML}{1A7F37}
+\definecolor{measureTeal}{HTML}{0E7490}
+\definecolor{summaryInk}{HTML}{24292F}
+\definecolor{flowGrey}{HTML}{8C959F}
+\begin{tikzpicture}[
+  stage/.style 2 args={fill=#1, draw=#2, line width=.85pt,
+    text=white, font=\sffamily\footnotesize, align=center,
+    inner xsep=3pt, inner ysep=4pt, outer sep=.5pt,
+    minimum height=1.12cm},
+  test/.style={stage={measureTeal}{cyan!40!white}, text width=4.55cm},
+  route/.style={draw=flowGrey, line width=.8pt, rounded corners=2pt},
+  arrow/.style={route, -{Stealth[length=4pt,width=4pt]}}
+]
+\node[stage={surveyBlue}{blue!30!white}, text width=2.7cm] (survey) at (0,0)
+  {\textbf{BIHS Round 3}\\5,605 household records};
+\node[stage={indexPurple}{violet!35!white}, text width=4.65cm] (index) at (4.65,1.50)
+  {\textbf{Reconstruct the LVI}\\Normalize 15 indicators and average\\the three dimension scores.};
+\node[stage={auditGold}{yellow!50!orange}, text width=4.65cm] (target) at (4.65,0)
+  {\textbf{Define the socioeconomic label}\\Use sensitivity and adaptive capacity\\to identify the upper tertile.};
+\node[stage={linkGreen}{green!50!white}, text width=4.65cm] (link) at (4.65,-1.50)
+  {\textbf{Recover the expenditure link}\\Match 14 survey fields to identify\\5,604 records with expenditure.};
+\node[test] (stability) at (10.0,1.50)
+  {\textbf{Check index sensitivity}\\Track labels across 11 variants.\\Test cluster stability by resampling.};
+\node[test] (leakage) at (10.0,0)
+  {\textbf{Test for target leakage}\\Vary inputs for fixed labels.\\Hold out groups by climate profile.};
+\node[test] (welfare) at (10.0,-1.50)
+  {\textbf{Compare household welfare}\\Compare spending by index class.\\Hold out districts across five folds.};
+\node[stage={summaryInk}{flowGrey}, text width=2.55cm] (scope) at (14.55,0)
+  {\textbf{Interpretation}\\Index stability,\\model accuracy and\\current welfare};
+% Shared trunks keep each branch horizontal at the point of entry.
+\coordinate (split) at ($(survey.east)!.5!(target.west)$);
+\draw[route] (survey.east) -- (split);
+\foreach \branch in {index,target,link}
+  \draw[arrow] (split) |- (\branch.west);
+\foreach \from/\to in {index/stability,target/leakage,link/welfare}
+  \draw[arrow] (\from.east) -- (\to.west);
+\coordinate (join) at ($(leakage.east)!.5!(scope.west)$);
+\foreach \branch in {stability,leakage,welfare}
+  \draw[route] (\branch.east) -| (join);
+\draw[arrow] (join) -- (scope.west);
+\end{tikzpicture}
 \caption{Research methodology. The classification audit tests how target ingredients affect model performance, the sensitivity analysis tracks changes in household labels, and the welfare analysis compares those labels with expenditure measured in the same survey wave.}
 \label{fig:workflow}
 \end{figure*}
