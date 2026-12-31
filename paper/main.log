@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.9.20)  26 SEP 2026 01:30
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.9.20)  31 DEC 2026 12:23
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -110,11 +110,10 @@ Package: cite 2015/02/27  v 5.5
 ) (/home/akul/.TinyTeX/texmf-dist/tex/latex/amsmath/amsmath.sty
 Package: amsmath 2026/05/19 v2.18d AMS math features
 \@mathmargin=\skip52
-
 For additional information on amsmath, use the `?' option.
 (/home/akul/.TinyTeX/texmf-dist/tex/latex/amsmath/amstext.sty
 Package: amstext 2024/11/17 v2.01 AMS text
- (/home/akul/.TinyTeX/texmf-dist/tex/latex/amsmath/amsgen.sty
+(/home/akul/.TinyTeX/texmf-dist/tex/latex/amsmath/amsgen.sty
 File: amsgen.sty 1999/11/30 v2.0 generic functions
 \@emptytoks=\toks18
 \ex@=\dimen174
@@ -173,18 +172,18 @@ LaTeX Info: Redefining \[ on input line 2965.
 LaTeX Info: Redefining \] on input line 2966.
 ) (/home/akul/.TinyTeX/texmf-dist/tex/latex/graphics/graphicx.sty
 Package: graphicx 2026-05-17 v1.2e Enhanced LaTeX Graphics (DPC,SPQR)
- (/home/akul/.TinyTeX/texmf-dist/tex/latex/graphics/keyval.sty
+(/home/akul/.TinyTeX/texmf-dist/tex/latex/graphics/keyval.sty
 Package: keyval 2026-05-17 v1.15 key=value parser (DPC)
 \KV@toks@=\toks23
 ) (/home/akul/.TinyTeX/texmf-dist/tex/latex/graphics/graphics.sty
 Package: graphics 2026-05-17 v1.4h Standard LaTeX Graphics (DPC,SPQR)
- (/home/akul/.TinyTeX/texmf-dist/tex/latex/graphics/trig.sty
+(/home/akul/.TinyTeX/texmf-dist/tex/latex/graphics/trig.sty
 Package: trig 2023/12/02 v1.11 sin cos tan (DPC)
 ) (/home/akul/.TinyTeX/texmf-dist/tex/latex/graphics-cfg/graphics.cfg
 File: graphics.cfg 2016/06/04 v1.11 sample graphics configuration
 )
 Package graphics Info: Driver file: pdftex.def on input line 106.
- (/home/akul/.TinyTeX/texmf-dist/tex/latex/graphics-def/pdftex.def
+(/home/akul/.TinyTeX/texmf-dist/tex/latex/graphics-def/pdftex.def
 File: pdftex.def 2025/09/29 v1.2d Graphics/color driver for pdftex
 ))
 \Gin@req@height=\dimen183
@@ -240,58 +239,50 @@ LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 16.
 LaTeX Font Info:    ... okay on input line 16.
 LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 16.
 LaTeX Font Info:    ... okay on input line 16.
-
 -- Lines per column: 56 (exact).
 (/home/akul/.TinyTeX/texmf-dist/tex/latex/epstopdf-pkg/epstopdf-base.sty
 Package: epstopdf-base 2020-01-24 v2.11 Base part for package epstopdf
 Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 485.
- (/home/akul/.TinyTeX/texmf-dist/tex/latex/latexconfig/epstopdf-sys.cfg
+(/home/akul/.TinyTeX/texmf-dist/tex/latex/latexconfig/epstopdf-sys.cfg
 File: epstopdf-sys.cfg 2010/07/13 v1.3 Configuration of (r)epstopdf for TeX Live
 ))
-Underfull \hbox (badness 2158) in paragraph at lines 39--40
-[]\OT1/ptm/m/n/10 Methodologically, prin-ci-pal com-po-nent anal-y-sis (PCA)
- []
-
-LaTeX Font Info:    Trying to load font information for OT1+pcr on input line 43.
+<research-methodology.pdf, id=1, 513.11702pt x 147.4308pt>
+File: research-methodology.pdf Graphic file (type pdf)
+<use research-methodology.pdf>
+Package pdftex.def Info: research-methodology.pdf  used on input line 38.
+(pdftex.def)             Requested size: 516.0pt x 148.27403pt.
+LaTeX Font Info:    Trying to load font information for OT1+pcr on input line 52.
 (/home/akul/.TinyTeX/texmf-dist/tex/latex/psnfss/ot1pcr.fd
 File: ot1pcr.fd 2001/06/04 font definitions for OT1/pcr.
 ) [1{/home/akul/.TinyTeX/texmf-var/fonts/map/pdftex/updmap/pdftex.map}{/home/akul/.TinyTeX/texmf-dist/fonts/enc/dvips/base/8r.enc}
 
 
-] [2]
-<../outputs/stage5_required_experiments/e7_classification_sensitivity.png, id=19, 517.4532pt x 242.1045pt>
+] [2 <./research-methodology.pdf>]
+<../outputs/stage5_required_experiments/e7_classification_sensitivity.png, id=35, 517.4532pt x 242.1045pt>
 File: ../outputs/stage5_required_experiments/e7_classification_sensitivity.png Graphic file (type png)
 <use ../outputs/stage5_required_experiments/e7_classification_sensitivity.png>
-Package pdftex.def Info: ../outputs/stage5_required_experiments/e7_classification_sensitivity.png  used on input line 131.
+Package pdftex.def Info: ../outputs/stage5_required_experiments/e7_classification_sensitivity.png  used on input line 113.
 (pdftex.def)             Requested size: 516.0pt x 241.42786pt.
-<../outputs/stage5_required_experiments/e1_metric_confidence_intervals.png, id=21, 517.4532pt x 191.5155pt>
+[3]
+<../outputs/stage5_required_experiments/e1_metric_confidence_intervals.png, id=41, 517.4532pt x 191.5155pt>
 File: ../outputs/stage5_required_experiments/e1_metric_confidence_intervals.png Graphic file (type png)
 <use ../outputs/stage5_required_experiments/e1_metric_confidence_intervals.png>
-Package pdftex.def Info: ../outputs/stage5_required_experiments/e1_metric_confidence_intervals.png  used on input line 178.
+Package pdftex.def Info: ../outputs/stage5_required_experiments/e1_metric_confidence_intervals.png  used on input line 160.
 (pdftex.def)             Requested size: 516.0pt x 190.98022pt.
- [3]
-Underfull \hbox (badness 1365) in paragraph at lines 188--189
-\OT1/ptm/m/n/10 per-capita ex-pen-di-ture 3,413.95, com-pared with 4,303.25
- []
+
+Underfull \vbox (badness 4505) has occurred while \output is active []
+
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
 
 [4 <../outputs/stage5_required_experiments/e7_classification_sensitivity.png>] (./main.bbl [5 <../outputs/stage5_required_experiments/e1_metric_confidence_intervals.png>]
-Underfull \hbox (badness 10000) in paragraph at lines 90--91
-[]\OT1/ptm/m/n/8 International Food Pol-icy Re-search In-sti-tute, ``Bangladesh
+Underfull \hbox (badness 2318) in paragraph at lines 91--93
+\OT1/ptm/m/n/8 In-te-grated House-hold Sur-vey 2018--19 third round
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 90--91
-\OT1/ptm/m/n/8 in-te-grated house-hold sur-vey 2018--19 third round
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 90--91
-\OT1/ptm/m/n/8 dataset,'' IF-PRI Bangladesh Coun-try Of-fice, Jun. 2021,
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 90--91
-\OT1/ptm/m/n/8 [On-line]. Avail-able: $https : / / bangladesh . ifpri . info / 2021 / 06 /
+Underfull \hbox (badness 2980) in paragraph at lines 91--93
+\OT1/ptm/m/n/8 dataset,'' IF-PRI Bangladesh Coun-try Of-fice, Jun.
  []
 
 )
@@ -315,18 +306,18 @@ L3 programming layer <2026-08-10>
  ***********
  ) 
 Here is how much of TeX's memory you used:
- 2983 strings out of 469089
- 51052 string characters out of 5459054
- 483317 words of memory out of 5000000
- 32050 multiletter control sequences out of 15000+600000
- 663219 words of font info for 103 fonts, out of 8000000 for 9000
+ 2986 strings out of 469089
+ 51208 string characters out of 5459054
+ 478014 words of memory out of 5000000
+ 32054 multiletter control sequences out of 15000+600000
+ 662112 words of font info for 102 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
- 57i,8n,65p,1559b,308s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 57i,8n,65p,1369b,310s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </home/akul/.TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></home/akul/.TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb></home/akul/.TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb></home/akul/.TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></home/akul/.TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb></home/akul/.TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb></home/akul/.TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></home/akul/.TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></home/akul/.TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb></home/akul/.TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></home/akul/.TinyTeX/texmf-dist/fonts/type1/urw/courier/ucrr8a.pfb></home/akul/.TinyTeX/texmf-dist/fonts/type1/urw/times/utmb8a.pfb></home/akul/.TinyTeX/texmf-dist/fonts/type1/urw/times/utmbi8a.pfb></home/akul/.TinyTeX/texmf-dist/fonts/type1/urw/times/utmr8a.pfb></home/akul/.TinyTeX/texmf-dist/fonts/type1/urw/times/utmri8a.pfb>
-Output written on main.pdf (6 pages, 367469 bytes).
+Output written on main.pdf (6 pages, 382876 bytes).
 PDF statistics:
- 104 PDF objects out of 1000 (max. 8388607)
- 61 compressed objects within 1 object stream
+ 120 PDF objects out of 1000 (max. 8388607)
+ 70 compressed objects within 1 object stream
  0 named destinations out of 1000 (max. 500000)
- 11 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 16 words of extra memory for PDF output out of 10000 (max. 10000000)
 

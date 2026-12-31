@@ -17,7 +17,7 @@
 \maketitle
 
 \begin{abstract}
-When targets are constructed from survey indicators, supplying their ingredients to a classifier creates circular discrimination. We audit this failure mode in 5,605 cleaned Bangladesh household records. A fixed-label diagnostic raises climate-profile-blocked logistic AUROC from 0.6085 to 0.9997 when target ingredients are added. Nested evaluation with non-overlapping predictors yields XGBoost AUROC 0.6443 and Brier score 0.2103 versus 0.2226 for a prevalence baseline. Across 11 index specifications, 705 records are strictly High in all variants and 2,354 switch High status. A public-source linkage reveals that the cleaned household-ID column is misordered; a separately measured welfare aggregate is linked only after 14 exact row checks. Robust-High households have lower median per-capita expenditure than never-High households. In 64-district holdout, adding LVI to demographics changes log-expenditure MAE from 0.3578 to 0.3542, with a district-bootstrap interval for the incremental improvement including zero. These results support a bounded methods and contemporaneous welfare-association case study, not future food-security prediction.
+Household surveys often combine several indicators into a single vulnerability score. A classifier that receives those same indicators can appear accurate simply because it reproduces the scoring rule. We examine this risk in 5,605 Bangladesh household records. With labels fixed and households grouped by climate profile, adding the target indicators raises logistic regression's area under the receiver operating characteristic curve (AUROC) from 0.6085 to 0.9997. In a separate nested evaluation with disjoint predictors and fold-specific labels, XGBoost achieves an AUROC of 0.6443 and a Brier score of 0.2103, versus 0.2226 for the prevalence baseline. Across 11 versions of the Livelihood Vulnerability Index (LVI), 705 households consistently rank in the high group and 2,354 switch status. We identify misordered household IDs and verify the linkage to public survey files by matching 14 fields. Among the 5,604 households with expenditure data, median per-capita spending is lower for consistently high households than for never-high households. In holdouts across 64 districts, adding the LVI to demographics reduces mean absolute error for log expenditure from 0.3578 to 0.3542. The bootstrap interval for the average district-level change includes zero. The findings concern current welfare. Prediction of future food insecurity remains untested.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -25,86 +25,68 @@ composite index, target leakage, Bangladesh household survey, group-aware valida
 \end{IEEEkeywords}
 
 \section{Introduction}
-Food insecurity is multidimensional and difficult to reduce to a single observed outcome. Experience-based measurement instruments provide a principled way to quantify access-related food insecurity across settings \cite{cafiero2018fies}; studies in rural Bangladesh have also evaluated both the Food Insecurity Experience Scale and shorter experience-based tools \cite{jubayer2023fies,na2015fast}. Vulnerability is related but distinct: it concerns susceptibility to harm and the capacity to respond \cite{adger2006vulnerability}. The Livelihood Vulnerability Index (LVI) operationalizes this idea by combining indicators of exposure, sensitivity, and adaptive capacity \cite{hahn2009lvi}, although later reviews emphasize that indicator selection, weighting, and aggregation remain consequential design choices \cite{zainab2024taking}.
+A household's experience of food insecurity and its vulnerability to future hardship raise different measurement questions. Experience-based surveys ask households about difficulties they have faced in obtaining food \cite{cafiero2018fies}. Researchers in rural Bangladesh have evaluated both the Food Insecurity Experience Scale and the Food Access Survey Tool for this purpose \cite{jubayer2023fies,na2015fast}. Vulnerability also depends on how much harm a household might face and what resources it has to respond \cite{adger2006vulnerability}. The Livelihood Vulnerability Index (LVI) combines indicators of exposure, sensitivity, and adaptive capacity into one score \cite{hahn2009lvi}. Which households receive the highest scores depends in part on which indicators researchers include and how they weight them \cite{zainab2024taking}.
 
-Bangladesh research links weather variability, climatic extremes, salinity, and delta livelihoods with household welfare or food-consumption outcomes \cite{matsuura2023weather,islam2022climate,lam2022salinity,islam2020beyond}. Those findings motivate careful household-level assessment. Machine learning can help organize food-security evidence \cite{zhou2022machine,martini2022machine}, provided targets, leakage, and data dependence are assessed explicitly.
+Studies in Bangladesh have linked weather shocks, climatic extremes, and salinity to household welfare, food consumption, and food production \cite{matsuura2023weather,islam2022climate,lam2022salinity,islam2020beyond}. Machine learning offers one way to study patterns in such data \cite{zhou2022machine,martini2022machine}. Interpreting its performance requires knowing how each household received its label. For example, if a survey indicator helps define a high-vulnerability label and the classifier also receives that indicator, the classifier already has part of the answer.
 
-The research question is: \emph{How do target construction and dependence-aware validation change the interpretation of machine-learning performance for a sample-relative composite index?} We address it by tracing every target ingredient, contrasting circular and non-overlapping feature sets, blocking repeated climate context in validation, and testing the stability of index-defined classes. The contribution is an auditable failure-mode analysis and a reusable sequence of checks for studies that classify constructed survey indices. The Bangladesh sample is the worked case; exploratory clustering is retained only as a cautionary robustness check.
+We ask how much of a classifier's apparent performance comes from access to the indicators that define its target, and how well it performs when households with the same climate profile are held out together. Using a Bangladesh household survey, we reconstruct the index, compare models with and without the target indicators, and check how often households change class under alternative index definitions. A separate expenditure measure lets us examine how the classifications relate to household welfare in the same survey wave.
 
-\section{Related Work}
-The foundational LVI framework aggregates normalized livelihood indicators while retaining the exposure--sensitivity--adaptive-capacity interpretation \cite{hahn2009lvi}. Its attraction is interpretability, but comparative evidence shows substantial heterogeneity in indicator construction and weighting \cite{zainab2024taking}. This motivates reporting sensitivity to defensible coding alternatives rather than treating one specification as immutable.
-
-Recent food-security research has used machine learning for prediction, targeting, and crisis analysis, while stressing transparency and usability \cite{zhou2022machine,martini2022machine}. A Malawi study uses survey and contextual information with a temporal food-security outcome \cite{gholami2022food}. Here the outcome is a contemporaneous constructed index class.
-
-Methodologically, principal component analysis (PCA) summarizes correlated features \cite{jolliffe2016pca}; $k$-means and Ward clustering provide contrasting partitioning strategies \cite{lloyd1982least,ward1963hierarchical}. The supervised audit uses logistic regression, random forests, and extreme gradient boosting \cite{cox1958regression,breiman2001random,chen2016xgboost}. Nested validation limits tuning bias \cite{varma2006bias}, and keeping related observations in the same fold addresses dependence that would otherwise inflate performance \cite{roberts2017cross}. TreeSHAP was present in the audited workflow \cite{lundberg2020local}; because that workflow's target was circular, its rankings are treated as descriptive artifacts rather than confirmatory explanations.
-
-\section{Data and Methodology}
-\subsection{Analytic Sample and Provenance Boundary}
-The cleaned analytic table, internally described as BIHS Round 3, contains 5,605 records; IFPRI reports 5,604 households \cite{ifpri2021bihsrelease}. A public reproducibility archive supplies Round 3 identification, weights, and a separate household-expenditure aggregate \cite{worldbank2026bihsrep}. The received local \texttt{hhid2} column is misordered: none of its 5,605 values matches the official ID for its row. Reconciliation uses the officially weighted identification sample sorted by numeric \texttt{a01}: every local row agrees exactly across 13 Module A identification fields and household size from the expenditure file. We use this audited derived mapping only for welfare linkage; the original cleaned data and \texttt{hhid2} were not overwritten. The published 5,604-versus-5,605 count remains an unresolved source-definition discrepancy and provenance limitation. Official district and community codes are available, but verified PSU/stratum mappings, climate sources, and climate reference years are not. The 39 climate-profile groups used in the earlier classifier are reconstructed from observed climate fields, not administrative identifiers.
-
-\subsection{Livelihood Vulnerability Index}
-For indicator $j$ and household $i$, a forward-coded indicator is
-\begin{equation}
-z_{ij}=\frac{x_{ij}-\min(x_j)}{\max(x_j)-\min(x_j)},
-\end{equation}
-whereas a protective indicator uses the reversed numerator. Each dimension is the mean of its normalized indicators, and the household LVI is the equal-weight mean of exposure $E_i$, sensitivity $S_i$, and adaptive-capacity vulnerability $A_i$:
-\begin{equation}
-\mathrm{LVI}_i=\frac{E_i+S_i+A_i}{3}.
-\end{equation}
-Observed full-sample tertiles define low, medium, and high descriptive classes. These cut points are sample relative, not policy thresholds. Exact reconstruction checks recovered the archived dimension and LVI values.
-
-The Round-3 questionnaire reproduced with \cite{jubayer2023fies} codes Module B1 literacy as 1 for cannot read and write and 4 for can read and write; Module F02 codes a current loan as Yes=1 and No=2. The binary loan recode follows the recorded response coding, but loan presence alone cannot establish whether it represents credit access or debt burden. The upstream derivation of the cleaned \texttt{adult\_literacy\_rate} field from individual responses is unavailable. We therefore treat the inherited index coding as an audited baseline rather than an adjudicated measurement standard.
-
-\subsection{Specification Consensus and Welfare Criterion}
-We define \emph{strict robust High} as High under all 11 saved index specifications. A record omitted by the zero-meal-exclusion variant is not certified strict robust High. One-at-a-time switches against baseline identify which coding choice changes each record's status; correlated variants are not treated as independent causes. The public file's monthly per-capita household-expenditure aggregate serves as a contemporaneous criterion for association. Income and meal-related variables contribute to the LVI, creating conceptual overlap; this comparison cannot establish independent validity or causal predictive performance. After the audited \texttt{a01} linkage, 5,604 records have nonmissing expenditure. We compare robust-High and never-High expenditure descriptively, resampling whole official districts for uncertainty.
-
-For geographic transfer, five-fold cross-validation holds out all households in each of 64 official district codes. On identical held-out records, fixed ridge models compare training-mean log expenditure, LVI alone, demographics (head age, sex, household size), demographics plus LVI, and demographics plus strict robust High. Training-only imputation and scaling precede fitting. We report pooled log-scale mean absolute error (MAE), $R^2$, and paired district-level MAE differences. The archived index and classifications retain full-sample scaling, so this is a transductive same-wave criterion test rather than a prospective forecast.
-
-\subsection{Secondary Clustering Check}
-As a secondary check, 15 standardized indicators enter PCA (9 components, 81.1714\% variance explained) and $k$-means. Bootstrap and alternative-geometry analyses test whether the partition is stable. Cluster labels do not define the supervised target.
-
-\subsection{Leakage-Aware Classification}
-The original supervised target was a deterministic threshold of the full LVI, constructed from indicators also supplied as predictors. This is target leakage caused by feature--target construction overlap (target circularity), distinct from ordinary train/test contamination in which held-out information enters model fitting. Splitting the data does not remove this mathematical dependency. The original experiment measures the magnitude of circularity; the fixed-label diagnostic isolates the effect of supplying target ingredients. To assess residual predictive signal from climate, crop-context, and plot-level variables, the corrected nested experiment defines high socioeconomic vulnerability from the mean of sensitivity and adaptive-capacity vulnerability, excluding exposure from the target and all target-defining indicators from the predictors. This intentionally changes the task from reconstructing the full LVI formula to discriminating a constructed socioeconomic class; it does not provide an independent real-world food-security outcome. Target normalization and the upper-tertile cut are estimated separately in each outer training fold. The feature dictionary contains 22 recorded climate, crop-context, and plot-level variables: 16 context variables and 6 plot-level environmental variables. The pooled out-of-fold target has 1,875 high-class records. Logistic regression, random forest, and extreme gradient boosting are compared with a 16-variable context-only logistic regression and a prevalence baseline.
-
-Nested group-aware validation uses five outer folds and keeps each of the 39 reconstructed climate-profile groups wholly within one fold. These are repeated climate profiles, not verified districts, spatial blocks, or survey primary sampling units. Tuning and preprocessing occur inside the training data. Normalization bounds and the upper-tertile target cutoff are re-estimated in each outer training fold (target-score cutoffs 0.493580--0.502184). Thus each held-out household is labeled using its fold's rule; pooled out-of-fold labels do not share one global cutoff. Predictions cover all 5,605 records exactly once per model. Reported metrics are receiver-operating-characteristic area (AUROC), precision--recall area (AUPRC), balanced accuracy, and Brier score, accompanied by 1,000-resample climate-profile-group bootstrap percentile intervals. These summarize performance against fold-specific constructed labels, not future outcomes.
-
-\section{Experimental Setup}
-The original audit follows three linked checks: (i) reconstruct the composite target and run a controlled leakage diagnostic; (ii) hold repeated climate profiles together during nested evaluation with non-overlapping target and predictors; and (iii) vary index coding and normalization to test label stability. The diagnostic freezes the archived full-sample socioeconomic upper-tertile labels and applies the same median-imputed, standardized logistic model ($C=1$) in four cells: household-random versus climate-profile-blocked five-fold splits, each with 22 non-overlapping predictors versus those predictors plus the 11 normalized ingredients that exactly define the target score. Splits are identical within each feature contrast. This intentionally leaky, full-sample-normalized diagnostic isolates the effect of adding target ingredients for a fixed label; its scores are not unbiased validation estimates and are not directly comparable with the nested, fold-specific-label results. The secondary clustering check uses 100 household and 100 climate-profile bootstrap refits. The index check covers 11 specifications (one baseline and 10 alternatives). Internal stage joins retain 5,605 rows but did not detect the source-level \texttt{hhid2} misalignment; the public-source welfare link uses the separately audited key mapping.
-
-Figure~\ref{fig:workflow} summarizes the audit-led workflow and the separation between descriptive index construction and the corrected supervised comparison.
+Figure~\ref{fig:workflow} shows how the classification, sensitivity, and welfare analyses use the same household records.
 
 \begin{figure*}[t]
 \centering
-\setlength{\fboxsep}{4pt}
-\footnotesize
-\fbox{\begin{minipage}[c][1.42cm][c]{0.205\textwidth}
-\centering\textbf{1. Provenance audit}\\
-Cleaned cross-section ($n=5{,}605$); keyed join-integrity checks
-\end{minipage}}
-\hfill$\Longrightarrow$\hfill
-\fbox{\begin{minipage}[c][1.42cm][c]{0.205\textwidth}
-\centering\textbf{2. LVI reconstruction}\\
-15 normalized indicators $\rightarrow E,S,A \rightarrow$ LVI and sample tertiles
-\end{minipage}}
-\hfill$\Longrightarrow$\hfill
-\fbox{\begin{minipage}[c][1.42cm][c]{0.205\textwidth}
-\centering\textbf{3. Robustness audit}\\
-Cluster resampling/method checks and 11 LVI specifications
-\end{minipage}}
-\hfill$\Longrightarrow$\hfill
-\fbox{\begin{minipage}[c][1.42cm][c]{0.205\textwidth}
-\centering\textbf{4. Leakage-aware ML}\\
-Socioeconomic target; 22 non-target predictors; nested group-aware validation
-\end{minipage}}
-\caption{Research workflow. Index construction and clustering describe the analyzed sample; the corrected supervised branch excludes all target ingredients, preserves climate-profile groups in inner and outer folds, and uses group-bootstrap uncertainty.}
+\includegraphics[width=\textwidth]{research-methodology.pdf}
+\caption{Research methodology. The classification audit tests how target ingredients affect model performance, the sensitivity analysis tracks changes in household labels, and the welfare analysis compares those labels with expenditure measured in the same survey wave.}
 \label{fig:workflow}
 \end{figure*}
 
-The public archive supplies a separate welfare-expenditure criterion and household weights, but not the female food-security module. No later-wave outcome, verified predictor timing, or full PSU/stratum design mapping was available. Thus the welfare analysis tests contemporaneous criterion association and district transfer; food-security validation, temporal backtesting, and design-based inference were not executed.
+\section{Related Work}
+The LVI retains a score for each of its three dimensions, so readers can see how each contributes to the overall index \cite{hahn2009lvi}. A review of vulnerability assessments found substantial variation in the choice and weighting of indicators \cite{zainab2024taking}. We therefore examine whether plausible alternatives place the same households in the high-vulnerability group.
+
+Food-security studies use machine learning to identify areas of need and anticipate crises \cite{zhou2022machine,martini2022machine}. For example, a study in Malawi used survey and contextual data to forecast food insecurity \cite{gholami2022food}. Our classification task concerns an index measured in the same survey wave as the predictors.
+
+We use principal component analysis (PCA) to summarize correlated indicators \cite{jolliffe2016pca} and compare household groupings produced by $k$-means and Ward clustering \cite{lloyd1982least,ward1963hierarchical}. For classification we compare logistic regression, random forests, and extreme gradient boosting \cite{cox1958regression,breiman2001random,chen2016xgboost}. Nested validation separates model tuning from evaluation \cite{varma2006bias}. Keeping related observations in the same fold also helps prevent the model from receiving credit for patterns it has already seen \cite{roberts2017cross}. The original analysis ranked predictors using TreeSHAP, a method for attributing tree-model predictions to individual features \cite{lundberg2020local}. Because the model received the ingredients of its own target, those rankings describe how it reproduced the label.
+
+\section{Data and Methodology}
+\subsection{Sample and Household Identification}
+The cleaned table contains 5,605 records attributed to Round 3 of the Bangladesh Integrated Household Survey (BIHS). IFPRI reports 5,604 households \cite{ifpri2021bihsrelease}. A public archive provides Round 3 identification records, survey weights and a separate household expenditure measure \cite{worldbank2026bihsrep}. The local household ID column (\texttt{hhid2}) is misordered. No row contains its official ID. To recover the link, we sorted the official identification records with survey weights by numeric household ID (\texttt{a01}). Every local row then matched on all 13 Module A identification fields and on household size from the expenditure file. We used the recovered IDs only to link expenditure and kept the original files intact. The one-household difference from IFPRI's count remains unexplained. The archive provides district and community codes. We could not verify primary sampling units (PSUs), survey strata, climate data sources or reference years. We identified 39 groups of households with matching climate measurements.
+
+\subsection{Livelihood Vulnerability Index}
+Let $x_{ij}$ denote the value of indicator $j$ for household $i$. When higher values indicate greater vulnerability, we rescale the observed values to the unit interval using
+\begin{equation}
+z_{ij}=\frac{x_{ij}-\min(x_j)}{\max(x_j)-\min(x_j)},
+\end{equation}
+where the minimum and maximum are taken over households. For protective indicators, we use $\max(x_j)-x_{ij}$ in the numerator. We average the normalized indicators within each dimension. Giving equal weight to exposure $E_i$, sensitivity $S_i$, and adaptive-capacity vulnerability $A_i$ then gives
+\begin{equation}
+\mathrm{LVI}_i=\frac{E_i+S_i+A_i}{3}.
+\end{equation}
+We divide the sample into low, medium, and high classes at the two tertiles of the observed LVI scores. These cutoffs describe relative standing within the sample. The reconstructed dimension scores and LVI match the archived values.
+
+In the Round 3 questionnaire published with the study by Jubayer et al.~\cite{jubayer2023fies}, literacy code 1 means the respondent cannot read and write, and code 4 means the respondent can (Module B1). A current loan is coded 1 for yes and 2 for no (Module F02). The baseline treats a current loan as access to credit, though it could also indicate a debt burden. The baseline interprets higher values of the cleaned literacy field as greater illiteracy. The cleaning code needed to verify this interpretation against individual responses was unavailable. We therefore test how reversing either coding choice changes the results.
+
+\subsection{Agreement Across Specifications and Household Expenditure}
+A household qualifies as \emph{strict robust High} if all 11 index specifications place it in the high class. One specification excludes households reporting zero meals, so those households cannot qualify. We compare each alternative with the baseline to identify households that change class. Several alternatives may affect the same household. We also compare monthly expenditure per person for robust-High and never-High households using the 5,604 records with linked expenditure. To estimate uncertainty, we resample whole districts. Income and meals already contribute to the index, so a same-wave association with expenditure provides only a partial check on its interpretation.
+
+To test performance in districts held out of training, we divide the 64 districts among five folds, keeping each district's households together. Each held-out record receives five estimates of log expenditure. One uses the training mean. Four use ridge regression with the LVI alone, household demographics alone (head's age and sex, and household size), demographics plus LVI, or demographics plus strict robust High. We estimate imputation and scaling parameters on training records. We report pooled mean absolute error (MAE) and $R^2$ on the log scale, and compare MAE for the same districts across models. Because index scores and classes use full-sample scaling, the held-out households contribute to the index bounds. This comparison concerns expenditure in the same survey wave.
+
+\subsection{Secondary Clustering Check}
+For an exploratory check, we reduce 15 standardized indicators to nine principal components, which explain 81.1714\% of the variance, then group households using $k$-means. We test whether the groups persist when we resample households or change the scaling and clustering method. The supervised analysis defines its labels separately.
+
+\subsection{Leakage-Aware Classification}
+In the original analysis, a threshold on the full LVI determined each household's label, and some predictors were indicators used to calculate that label. A classifier can therefore recover the scoring rule even for households withheld from training. This form of target leakage can occur even when the model is fitted entirely on training data. We isolate its effect in the fixed-label experiment below.
+
+For the nested evaluation, we define a socioeconomic score as the mean of sensitivity and adaptive-capacity vulnerability. This leaves exposure out of the label. The 22 predictors comprise 16 climate and crop-context variables and six plot-level environmental variables. None enters the socioeconomic score. We compare logistic regression, random forest and extreme gradient boosting with two benchmarks. One uses logistic regression with the 16 context variables alone. The other assigns each household the training-fold prevalence of the high class.
+
+We assign the 39 climate profiles to five outer folds, keeping households with identical profiles together. The profiles have no verified correspondence to districts, spatial blocks or PSUs. We tune the models and fit preprocessing steps within the training data. For each outer fold, we use its training records to estimate the normalization bounds and upper-tertile cutoff. The cutoffs range from 0.493580 to 0.502184. Each model produces one held-out prediction per household. In total, 1,875 of the 5,605 records fall in the high class under their fold's rule. We report the area under the receiver operating characteristic curve (AUROC), average precision to summarize the precision--recall curve (AUPRC), balanced accuracy and the Brier score. We obtain percentile intervals by resampling whole climate profiles 1,000 times.
+
+\section{Experimental Setup}
+In the controlled diagnostic we keep the socioeconomic labels fixed, using the upper tertile calculated from the full sample. We use five-fold splits, first assigning households at random and then keeping climate profiles together. For each split, we fit logistic regression ($C=1$) with median imputation and standardized predictors. We fit it once with the 22 predictors that do not enter the score and again on identical folds with the 11 normalized score ingredients added. Holding the labels and folds fixed isolates the effect of supplying the scoring rule. These full-sample labels differ from the fold-specific labels used to estimate performance in the nested evaluation. For the clustering check, we refit the model on 100 household bootstrap samples and 100 climate-profile bootstrap samples. For the index check, we compare the baseline with 10 alternative specifications. All internal data joins preserved 5,605 rows despite the misordered household IDs, which only the comparison with the public records revealed.
+
+The public archive supplies expenditure and household weights. We lacked the female food-security module, a later-wave outcome, verified predictor timing and a complete survey design mapping. We therefore restrict the welfare analysis to same-wave expenditure and district holdout.
 
 \section{Results and Discussion}
 \subsection{Descriptive Vulnerability}
-Table~\ref{tab:lvi} summarizes the reconstructed dimensions. Adaptive-capacity vulnerability has the highest mean, while exposure has the largest standard deviation; both comparisons remain conditional on the index coding and sample extrema. The full LVI tertiles contain 1,869 low-, 1,868 medium-, and 1,868 high-class records in this cleaned sample.
+Table~\ref{tab:lvi} summarizes the three reconstructed dimensions and their average. With the baseline coding and observed sample bounds, adaptive-capacity vulnerability has the highest mean and exposure varies most across households. The full LVI places 1,869 records in the low class, 1,868 in the medium class and 1,868 in the high class.
 
 \begin{table}[t]
 \caption{Descriptive LVI Summary Statistics}
@@ -122,19 +104,19 @@ LVI & 0.4636 & 0.0646 & 0.2490 & 0.6576\\
 \end{tabular}
 \end{table}
 
-Several plausible LVI variants materially alter household classification (Fig.~\ref{fig:lvi-sensitivity}). Reversing the disputed literacy coding changes high-status membership for 686 records (12.24\%); reversing the loan-direction assumption changes 1,146 (20.45\%); omitting flood occurrence changes 1,210 (21.59\%); equal indicator weights change 598 (10.67\%); and normalization at the sample's 1st/99th-percentile bounds changes 418 (7.46\%). Across the saved variants, grouped logistic-regression AUROC ranges from 0.6056 to 0.6812. These are specification effects, not evidence that one alternative is substantively correct.
+Figure~\ref{fig:lvi-sensitivity} shows how often households enter or leave the high class when one index choice changes. Reversing the literacy coding changes the classification of 686 households (12.24\%), and reversing the assumed direction of the loan indicator changes 1,146 (20.45\%). Omitting flood occurrence changes 1,210 (21.59\%). Giving each indicator equal weight changes 598 (10.67\%), and using the 1st and 99th percentiles as normalization bounds changes 418 (7.46\%). Grouped logistic-regression AUROC ranges from 0.6056 to 0.6812 across specifications. The range measures sensitivity to these choices and cannot settle which coding is appropriate.
 
-Across the 11 considered specifications, 705 records are strictly High in all 11, 2,543 are never High, and 2,354 (42.0\%) change High status. Another three are High in all ten available specifications but are not certified strict robust High; the zero-meal exclusion omits 15 records. Of the 1,868 baseline-High records, 1,163 are not strict robust High. The largest one-at-a-time High-status switches are flood-occurrence omission (1,210) and loan-burden coding (1,146); their affected records can overlap. These counts describe chosen, correlated specifications, not probabilities of true vulnerability.
+Across all 11 specifications, 705 households are always High, 2,543 are never High, and 2,354 (42.0\%) switch status. Of the 15 households excluded by the zero-meal rule, three are High in all ten specifications that include them. Of the 1,868 baseline-High households, 1,163 fall outside the strict robust-High group. Omitting flood occurrence and reversing loan coding produce the largest changes, and the affected households can overlap. These counts describe agreement across the chosen specifications.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{e7_classification_sensitivity.png}
-\caption{LVI specification sensitivity relative to the saved baseline. The left and middle panels report unitless Spearman rank correlation and tertile Cohen's $\kappa$; the right panel reports the percentage of records whose high-class status changes. The baseline itself is omitted because its values are 1, 1, and 0\%, respectively.}
+\caption{LVI specification sensitivity relative to the saved baseline. The left and middle panels report unitless Spearman rank correlation and Cohen's $\kappa$ for agreement on tertiles. The right panel reports the percentage of records whose high-class status changes. The baseline itself is omitted because its values are 1, 1, and 0\%, respectively.}
 \label{fig:lvi-sensitivity}
 \end{figure*}
 
 \subsection{Controlled Leakage Diagnostic}
-Table~\ref{tab:controlled} holds the target and logistic specification fixed while changing only the split rule and inclusion of target ingredients. Adding those ingredients raises AUROC from 0.6313 to 0.9998 under random household splitting and from 0.6085 to 0.9997 under climate-profile blocking. The score is algebraically reconstructable from those ingredients (maximum absolute reconstruction error below $10^{-10}$), so near-perfect discrimination is circular. The smaller random-to-blocked difference for non-overlapping features is descriptive, because the test folds also change. This diagnostic uses full-sample labels and normalization solely to isolate leakage; it is not the main validation estimate.
+Table~\ref{tab:controlled} shows what happens when we give the classifier the ingredients of its target. AUROC rises from 0.6313 to 0.9998 with random household splits and from 0.6085 to 0.9997 when households with the same climate profile stay together. The ingredients reproduce the score with a maximum absolute error below $10^{-10}$. This explains why even the blocked classifier can almost perfectly distinguish the classes. With the ingredients excluded, the difference between split rules is descriptive because the test households also change.
 
 \begin{table}[t]
 \caption{Fixed-Label Leakage Diagnostic, Pooled Out-of-Fold Metrics}
@@ -153,7 +135,7 @@ Profile & 22 + 11 ingredients & 0.9997 & 0.9995 & 0.0103\\
 \end{table}
 
 \subsection{Leakage-Aware Classification}
-Table~\ref{tab:ml} and Fig.~\ref{fig:ml} show modest internal discrimination for the constructed label with target ingredients excluded. XGBoost has the largest point estimates for AUROC and AUPRC and the smallest Brier score; random forest has the largest balanced accuracy. The results do not establish a model-family ranking. Context-only logistic regression is weaker in point estimates, and the prevalence baseline remains at chance balanced accuracy.
+With the target ingredients excluded, the models distinguish the two classes less clearly (Table~\ref{tab:ml}, Fig.~\ref{fig:ml}). XGBoost has the highest observed AUROC and AUPRC and the lowest Brier score. Random forest has the highest balanced accuracy. These estimates do not establish a consistent ranking across models. Using context variables alone gives weaker logistic regression estimates. The prevalence baseline has chance balanced accuracy.
 
 \begin{table}[t]
 \caption{Nested Group-Aware Out-of-Fold Performance}
@@ -176,18 +158,18 @@ Prevalence baseline & 0.5122 & 0.3423 & 0.5000 & 0.2226\\
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{e1_metric_confidence_intervals.png}
-\caption{Nested group-aware out-of-fold performance. Points are pooled estimates; bars are 2.5th--97.5th percentile intervals from 1,000 bootstrap resamples of the 39 climate-profile groups. All four metrics are unitless; larger values are better except for the Brier score.}
+\caption{Nested group-aware out-of-fold performance. Points show pooled estimates. Bars span the 2.5th to 97.5th percentiles from 1,000 bootstrap resamples of the 39 climate-profile groups. Higher AUROC, AUPRC and balanced accuracy indicate better performance. Lower Brier scores indicate more accurate probabilities.}
 \label{fig:ml}
 \end{figure*}
 
-The prevalence baseline's pooled AUROC of 0.5122 reflects different training prevalences across outer folds; its mean within-fold AUROC is 0.5000. It does not indicate household discrimination.
+The prevalence baseline gives every household in a fold the same probability, so its mean within-fold AUROC is 0.5000. Variation in training prevalence across folds explains its pooled AUROC of 0.5122.
 
-The recorded climate, crop-context, and plot-level variables discriminate a contemporaneous, index-defined socioeconomic class to a limited degree within this sample. Climate-profile blocking prevents identical reconstructed profiles from appearing in both training and test folds; it does not assess transport to verified locations or future periods. The welfare criterion below assesses contemporaneous association and same-wave district transfer.
+Climate, crop-context and plot variables provide limited information about the index-defined socioeconomic class in this sample. Blocking by climate profile tests performance on held-out profiles. The district analysis below asks a different question about expenditure in the same wave.
 
 \subsection{Welfare Criterion and District Transfer}
-Strict robust-High records ($n=705$) have median monthly per-capita expenditure 3,413.95, compared with 4,303.25 for never-High records ($n=2,543$). Their mean log-expenditure difference is $-0.1948$ (district-bootstrap 95\% interval $-0.2733$ to $-0.1077$). This supports a contemporaneous welfare association, with conceptual overlap because income and meals enter the index.
+Median monthly expenditure per person is 3,413.95 among strict robust-High households ($n=705$) and 4,303.25 among never-High households ($n=2,543$). Subtracting mean log expenditure in the never-High group from that in the robust-High group gives $-0.1948$ (district-bootstrap 95\% interval $-0.2733$ to $-0.1077$). The difference is consistent with lower current welfare among robust-High households, although income and meals also enter the index.
 
-Table~\ref{tab:welfare} reports held-out-district performance for 5,604 records with expenditure data. Adding continuous LVI to demographics reduces pooled log MAE from 0.3578 to 0.3542; adding strict robust High yields 0.3566. Across 64 districts, the equal-district mean MAE change for LVI is $-0.00237$ (bootstrap 95\% interval $-0.00606$ to 0.00148) and for robust High is $-0.00065$ ($-0.00243$ to 0.00131). Both intervals include zero, so incremental geographic transfer is uncertain.
+Table~\ref{tab:welfare} compares models on the same 5,604 records with expenditure. Adding continuous LVI to demographics lowers pooled log-scale MAE from 0.3578 to 0.3542. Adding strict robust High gives 0.3566. Giving each of the 64 districts equal weight, the mean change in MAE is $-0.00237$ for LVI (district-bootstrap 95\% interval $-0.00606$ to 0.00148) and $-0.00065$ for robust High ($-0.00243$ to 0.00131). Both intervals include zero, leaving the gain in held-out districts uncertain.
 
 \begin{table}[t]
 \caption{Held-Out-District Welfare-Expenditure Comparison}
@@ -207,15 +189,15 @@ Demographics + robust High & 0.3566 & 0.0779\\
 \end{table}
 
 \subsection{Clustering as a Cautionary Check}
-The original full-sample $k$-means partition has silhouette 0.1521, indicating weak separation. Same-pipeline bootstrap refits have mean adjusted Rand index 0.9627 for household and 0.9199 for climate-profile resampling; alternative geometries yield $-0.0025$ under robust scaling and 0.0003 for Gower/average-linkage on 1,500 households. We treat the partition as an unstable exploratory result.
+The original $k$-means clusters have a silhouette score of 0.1521, indicating weak separation. Refitting the same procedure after resampling gives mean adjusted Rand indices of 0.9627 for households and 0.9199 for climate profiles. Values near one indicate close agreement with the original partition. Agreement falls to $-0.0025$ with robust scaling and to 0.0003 with Gower distances and average linkage on 1,500 households. Thus cluster membership depends strongly on how we measure similarity.
 
 \subsection{Limitations}
-The main limitations are structural. The received local household ID is misordered, although an exact source-verified row mapping recovers IDs for the welfare link. IFPRI's published household count and the weighted source subset differ by one. Climate sources/reference periods, PSU/stratum mappings, theoretical index bounds, and the cleaned literacy aggregate remain unresolved. A separate welfare expenditure criterion and verified district codes are available, but FIES and later outcomes are not. The archived index uses full-sample normalization in the district holdout, and income and meals enter the index, so the expenditure comparison cannot establish independent validity. Results remain unweighted sample estimates without causal, population, or prospective decision-use interpretation.
+We recovered household IDs for the welfare link by matching rows to the source data, but the one-household discrepancy with IFPRI's published count remains unresolved. Other uncertainties concern the climate data and reference periods, survey design, theoretical bounds for the indicators and construction of the literacy measure. We have verified districts and a separate expenditure measure, but lack food insecurity responses and later outcomes. Full-sample index scaling and the use of income and meal indicators limit what district holdout can establish about independent validity. The estimates describe the unweighted sample. They cannot support population estimates, causal claims or forecasts.
 
 \section{Conclusion and Future Work}
-The fixed-label diagnostic demonstrates near-perfect circular discrimination when target ingredients enter a classifier. With those ingredients excluded, nested climate-profile-blocked evaluation yields modest internal discrimination for a constructed label. Only 705 records remain strictly High across all 11 specifications. The contemporaneous welfare criterion shows lower expenditure in that group, while held-out-district comparisons find only a small and uncertain improvement from adding LVI to demographics. These results make source-key integrity, target lineage, specification consensus, and cautious interpretation of criterion associations central to interpreting composite-index classifiers.
+When a classifier receives the indicators that define its target, it can reproduce the high-vulnerability label almost perfectly. With separate predictors and held-out climate profiles, discrimination is modest. Only 705 households are High under all 11 index specifications. These households typically spend less per person than never-High households, but adding LVI to demographics yields only a small, uncertain improvement in held-out districts. For similar studies, tracing each label back to its inputs and verifying household IDs are essential to interpreting a model's apparent accuracy.
 
-Future work should reconcile the published 5,604-household count with the 5,605-row weighted source subset; recover the official codebooks, female food-security module, raw cleaning code, climate sources and periods, and PSU/stratum design mapping; and adjudicate indicator directions and theoretical bounds. A later-wave outcome with predictors measured beforehand would be necessary for a forecasting study.
+Future work should reconcile IFPRI's count of 5,604 households with the 5,605 records in the weighted source subset. The original cleaning code and official codebooks would help resolve the direction and bounds of the indicators. The female food-security module, climate data sources and dates, and survey PSU and stratum mappings would allow further checks. A forecasting study would also require a later-wave outcome and evidence that the predictors were measured beforehand.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}
